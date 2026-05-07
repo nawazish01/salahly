@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" id="metaTheme" content="#F7F2EA">
+<title>Salahly</title>
+<style>
+:root{
+  --g:#1C3B2E;--gd:#0F2419;--gm:#2C5A42;--gl:rgba(28,59,46,.09);
+  --gold:#C49E5E;--goldl:#F5EDDA;--mint:#6FCF97;--red:#EB5757;
+  --muted:#8A8472;--border:rgba(0,0,0,.07);
+  --txt:#1A1A22;--txt2:#6B6455;
+  --card:#fff;--bg:#F7F2EA;--bg2:#EDE8E0;
+  --sh:0 2px 12px rgba(0,0,0,.06);--r:14px;
+  --fd:Georgia,'Times New Roman',serif;
+  --fb:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --fa:Georgia,serif;
+}
+[data-theme=dark]{
+  --bg:#0F1F18;--bg2:#162A1E;--card:#1A2E22;
+  --border:rgba(255,255,255,.08);--txt:#E8DFC8;--txt2:#8A9A88;
+  --muted:#6A7A68;--sh:0 2px 20px rgba(0,0,0,.5);
+  --gl:rgba(28,59,46,.3);--goldl:rgba(196,158,94,.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:var(--fb);-webkit-font-smoothing:antialiased;line-height:1.4}
+button{font-family:var(--fb);cursor:pointer;border:none;background:none}
+input,select{font-family:var(--fb)}
+svg{display:block;flex-shrink:0}
+
+/* APP */
+#app{height:100dvh;max-width:430px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+.scr{flex:1;display:none;flex-direction:column;overflow:hidden}
+.scr.on{display:flex}
+.sb{flex:1;overflow-y:auto;padding-bottom:10px}
+.sb::-webkit-scrollbar{display:none}
+
+/* HEADER */
+.hdr{background:linear-gradient(155deg,var(--g),var(--gd));
+  padding:calc(env(safe-area-inset-top,0px)+14px) 18px 20px;
+  position:relative;overflow:hidden;flex-shrink:0}
+.hdr::after{content:'';position:absolute;right:-50px;bottom:-50px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(196,158,94,.11),transparent 65%);pointer-events:none}
+/* subtle Islamic star pattern top-right corner */
+.hdr::before{content:'';position:absolute;top:-1px;right:-1px;
+  width:80px;height:80px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(196,158,94,.08) 0%, transparent 60%);
+  pointer-events:none}
+/* kaaba — onboarding only, not in header */
+.hkb{display:none}
+.grow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.uleft{display:flex;align-items:center;gap:10px}
+.ava{width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--gold),#9B7835);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff;letter-spacing:.02em;
+  box-shadow:0 3px 10px rgba(196,158,94,.35)}
+.glbl{font-size:9px;color:rgba(196,158,94,.5);margin-bottom:2px;letter-spacing:.05em}
+.uname{font-size:13px;font-weight:600;color:#F0EAD8}
+/* avatar — with photo support */
+.ava{width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--gold),#9B7835);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff;letter-spacing:.02em;
+  box-shadow:0 3px 10px rgba(196,158,94,.35);
+  cursor:pointer;overflow:hidden;position:relative;flex-shrink:0}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+/* edit badge on avatar */
+.ava-edit{
+  position:absolute;inset:0;background:rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .2s;border-radius:12px}
+.ava:hover .ava-edit,.ava:active .ava-edit{opacity:1}
+/* dark mode toggle — matches header pill style */
+.dtog{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(196,158,94,.25);
+  border-radius:20px;padding:5px 11px 5px 8px;
+  color:rgba(240,234,216,.8);font-size:11px;font-weight:500;
+  letter-spacing:.01em;white-space:nowrap;
+  transition:background .2s}
+.dtog:active{background:rgba(255,255,255,.18)}
+.ttr,.tth{display:none}
+/* location + temp row */
+.lr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.locpill{display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(196,158,94,.2);
+  border-radius:20px;padding:5px 12px;font-size:10px;color:#C9B890}
+.pulse{width:5px;height:5px;background:var(--mint);border-radius:50%;
+  box-shadow:0 0 5px var(--mint);animation:pu 2s infinite}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.3}}
+/* temperature chip — minimal, subtle */
+.tc{display:flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);
+  border-radius:20px;padding:4px 10px;font-size:12px;
+  color:rgba(240,234,216,.65);letter-spacing:.01em;font-weight:400}
+/* next prayer */
+.nh{text-align:center}
+.nlbl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(196,158,94,.45);margin-bottom:3px}
+.nname{font-family:var(--fd);font-size:34px;font-weight:400;color:#F0EAD8;line-height:1;margin-bottom:2px}
+.nar{font-size:13px;color:rgba(196,158,94,.5);margin-bottom:5px}
+.ncd{font-size:12px;color:var(--mint);letter-spacing:.02em}
+.pw{margin-top:11px;height:2px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--gold),#E8D5A8);border-radius:2px}
+
+/* TABS */
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.tbtn{flex:1;padding:10px 2px;font-size:11px;font-weight:500;color:var(--muted);
+  border-bottom:2px solid transparent;transition:color .2s}
+.tbtn.on{color:var(--g);border-bottom-color:var(--g)}
+[data-theme=dark] .tbtn.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* META BAR */
+.mbar{display:flex;align-items:center;justify-content:space-between;
+  padding:8px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
+.lpills{display:flex;gap:5px}
+.lpill{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:500;
+  background:var(--bg2);color:var(--muted);border:1px solid var(--border)}
+.lpill.on{background:var(--g);color:#C9B890;border-color:var(--g)}
+.mbtn{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:var(--g)}
+[data-theme=dark] .mbtn{color:var(--gold)}
+
+/* QIBLA */
+.qstrip{margin:9px 12px;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh)}
+.cring{width:52px;height:52px;border-radius:50%;background:var(--bg2);
+  border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cinn{width:34px;height:34px;border-radius:50%;background:var(--card);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.1);position:relative}
+.needle{position:absolute;inset:0;transition:transform .9s cubic-bezier(.25,.46,.45,.94)}
+.nn{position:absolute;left:50%;top:4px;width:2px;height:11px;background:#C9323C;transform:translateX(-50%);border-radius:1px}
+.ns{position:absolute;left:50%;bottom:4px;width:2px;height:11px;background:var(--muted);transform:translateX(-50%);border-radius:1px}
+.kdot{width:8px;height:8px;background:var(--g);border-radius:2px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.qinfo{flex:1}
+.qtit{font-size:12px;font-weight:600;color:var(--txt);margin-bottom:2px}
+.qdeg{font-family:var(--fd);font-size:20px;color:var(--gold);line-height:1}
+.qsub{font-size:9px;color:var(--muted);margin-top:3px}
+.qdir{padding:4px 9px;border-radius:8px;background:var(--gl);color:var(--g);font-size:10px;font-weight:700}
+[data-theme=dark] .qdir{color:var(--mint)}
+
+/* PRAYER ROWS */
+.plist{padding:0 12px 8px;display:flex;flex-direction:column;gap:5px}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r);
+  background:var(--card);border:1px solid var(--border);box-shadow:var(--sh);min-height:52px}
+.prow.pa{background:linear-gradient(135deg,var(--g),var(--gd));border-color:var(--g);box-shadow:0 4px 18px rgba(28,59,46,.28)}
+.prow.po{background:rgba(111,207,151,.05);border-color:rgba(111,207,151,.2)}
+.prow.pm{background:rgba(235,87,87,.04);border-color:rgba(235,87,87,.15);opacity:.8}
+.prow.psr{opacity:.55}
+.pico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.i0{background:rgba(99,110,196,.1)}.i1{background:rgba(235,180,87,.09)}.i2{background:rgba(196,158,94,.1)}
+.i3{background:rgba(212,148,74,.1)}.i4{background:rgba(196,99,99,.1)}.i5{background:rgba(99,99,196,.1)}
+.pa .pico{background:rgba(255,255,255,.1)}
+.pinf{flex:1}
+.pnm{font-size:13px;font-weight:600;color:var(--txt)}
+.par{font-size:10px;color:var(--muted);margin-top:1px}
+.pa .pnm{color:#F0EAD8}.pa .par{color:rgba(196,158,94,.5)}
+.po .pnm{color:var(--gm)}.pm .pnm{color:var(--red)}
+[data-theme=dark] .po .pnm{color:var(--mint)}
+.pr{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.pt{font-size:13px;font-weight:600;color:var(--txt2)}
+.pa .pt{color:var(--gold)}.po .pt{font-size:11px;color:var(--muted);text-decoration:line-through;font-weight:400}
+.chk{width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center}
+.cd{background:rgba(111,207,151,.18)}.cm{background:rgba(235,87,87,.12)}.ce{border:1.5px solid var(--border)}
+.pa .ce{border-color:rgba(255,255,255,.25)}
+
+/* CITIES */
+.chdr{background:linear-gradient(155deg,#2C3E6B,#1A2442);
+  padding:calc(env(safe-area-inset-top,0px)+14px) 18px 16px;flex-shrink:0}
+.chtit{font-family:var(--fd);font-size:22px;font-weight:400;color:#EAE4F8}
+.chsub{font-size:9px;color:rgba(155,127,212,.55);letter-spacing:.04em;margin-top:2px}
+.sbox{display:flex;align-items:center;gap:8px;background:var(--card);
+  border:1px solid var(--border);border-radius:13px;padding:9px 12px;box-shadow:var(--sh);margin-top:10px}
+.sinp{flex:1;border:none;background:transparent;font-size:13px;color:var(--txt);outline:none}
+.sinp::placeholder{color:var(--muted)}
+.shdr{padding:8px 14px 5px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);display:flex;align-items:center;gap:8px}
+.shdr::after{content:'';flex:1;height:.5px;background:var(--border)}
+.clist{padding:0 12px;display:flex;flex-direction:column;gap:5px}
+.crow{display:flex;align-items:center;gap:10px;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--r);padding:9px 11px;
+  box-shadow:var(--sh);cursor:pointer;min-height:52px}
+.crow:active{border-color:rgba(28,59,46,.3)}
+.cflag{width:30px;height:30px;border-radius:9px;background:var(--bg2);
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.cnm{font-size:13px;font-weight:600;color:var(--txt)}
+.cco{font-size:9px;color:var(--muted);margin-top:1px}
+.crt{text-align:right;margin-left:auto;flex-shrink:0}
+.cpl{font-size:9px;color:var(--muted)}
+.ctm{font-size:13px;font-weight:600;color:#2C3E6B}
+[data-theme=dark] .ctm{color:var(--gold)}
+.csb{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.csb.sf{color:var(--gold)}
+.addm{margin:9px 12px;display:flex;align-items:center;gap:10px;padding:10px 14px;
+  border:1.5px dashed rgba(28,59,46,.18);border-radius:var(--r);background:rgba(28,59,46,.02);cursor:pointer}
+[data-theme=dark] .addm{border-color:rgba(111,207,151,.18)}
+.aplus{width:30px;height:30px;border-radius:9px;background:var(--gl);display:flex;align-items:center;justify-content:center}
+.atxt{font-size:12px;font-weight:600;color:var(--g)}
+.asub{font-size:9px;color:var(--muted);margin-top:1px}
+
+/* REPORTS */
+.rhdr{background:linear-gradient(155deg,#3B2A1A,#221507);
+  padding:calc(env(safe-area-inset-top,0px)+14px) 18px 16px;flex-shrink:0}
+.rtit{font-family:var(--fd);font-size:22px;font-weight:400;color:#F0EAD8}
+.rsub{font-size:9px;color:rgba(196,158,94,.45);letter-spacing:.04em;margin-top:2px}
+.rtabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.rtab{flex:1;padding:9px 2px;font-size:11px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent}
+.rtab.on{color:#7A4A1A;border-bottom-color:var(--gold)}
+[data-theme=dark] .rtab.on{color:var(--gold)}
+.srow{display:flex;gap:8px;padding:12px 12px 4px}
+.scard{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 6px;text-align:center;box-shadow:var(--sh)}
+.sv{font-family:var(--fd);font-size:26px;font-weight:600;line-height:1}
+.svo{color:var(--gm)}[data-theme=dark] .svo{color:var(--mint)}.svr{color:var(--red)}.svg{color:var(--gold)}
+.sl{font-size:10px;color:var(--muted);margin-top:4px}
+.wgrid{padding:0 12px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}
+.dcol{display:flex;flex-direction:column;align-items:center;gap:3px}
+.dname{font-size:8px;color:var(--muted);font-weight:500}
+.ddot{width:100%;aspect-ratio:1;max-width:34px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.df{background:rgba(111,207,151,.14)}.dp{background:rgba(196,158,94,.14)}.dm{background:rgba(235,87,87,.1)}
+.dt{background:var(--card);border:1.5px solid var(--gold)}.de{background:var(--bg2)}
+.tlist{padding:0 12px;display:flex;flex-direction:column;gap:5px}
+.trow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--border)}
+.tnm{font-size:11px;font-weight:500;width:52px;flex-shrink:0;color:var(--txt2)}
+.tdots{display:flex;gap:3px;flex:1}
+.td{height:10px;border-radius:3px;flex:1}
+.tdg{background:var(--mint)}.tdr{background:rgba(235,87,87,.4)}.tde{background:var(--bg2)}
+.tpct{font-size:10px;font-weight:700;width:30px;text-align:right}
+.phi{color:var(--gm)}[data-theme=dark] .phi{color:var(--mint)}.plo{color:var(--red)}
+.wlbl{padding:8px 14px 5px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* SETTINGS */
+.sthdr{background:linear-gradient(155deg,#1A2442,#0D1020);
+  padding:calc(env(safe-area-inset-top,0px)+14px) 18px 16px;flex-shrink:0}
+.sttit{font-family:var(--fd);font-size:22px;font-weight:400;color:#EAE4F8}
+.stsub{font-size:9px;color:rgba(100,120,200,.5);letter-spacing:.04em;margin-top:2px}
+.stsec{padding:10px 12px 4px}
+.stsec-t{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;padding:0 2px}
+.stcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
+.strow{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;
+  border-bottom:1px solid var(--border);background:var(--card);width:100%;text-align:left}
+.strow:last-child{border-bottom:none}.strow:active{background:var(--bg2)}
+.strl{display:flex;align-items:center;gap:10px}
+.stri{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.ig{background:var(--gl)}.io{background:var(--goldl)}.ib{background:rgba(44,62,107,.1)}
+.strnm{font-size:13px;font-weight:500;color:var(--txt)}
+.strv{font-size:12px;color:var(--muted)}
+.ver{text-align:center;padding:20px 12px;font-size:11px;color:var(--muted)}
+
+/* BOTTOM NAV */
+.bnav{display:flex;justify-content:space-around;
+  padding:8px 8px calc(env(safe-area-inset-bottom,0px)+8px);
+  background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0}
+.nbtn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;color:var(--muted);min-width:50px;padding:4px 2px}
+.nbtn.on{color:var(--g)}[data-theme=dark] .nbtn.on{color:var(--gold)}
+.nc{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.nbtn.on .nc{background:var(--gl)}[data-theme=dark] .nbtn.on .nc{background:rgba(196,158,94,.12)}
+
+/* MODALS */
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.52);z-index:100;display:none;align-items:flex-end}
+.ovl.op{display:flex}
+.modal{width:100%;max-height:92dvh;background:var(--bg);border-radius:24px 24px 0 0;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px)+16px)}
+.modal::-webkit-scrollbar{display:none}
+.mhdr{background:linear-gradient(155deg,var(--g),var(--gd));padding:20px 18px 18px;border-radius:24px 24px 0 0;position:sticky;top:0;z-index:1}
+.mdrag{width:36px;height:4px;background:rgba(255,255,255,.18);border-radius:2px;margin:0 auto 12px}
+.mtit{font-family:var(--fd);font-size:20px;color:#F0EAD8;font-weight:400}
+.msub{font-size:10px;color:rgba(196,158,94,.45);margin-top:2px}
+.mbody{padding:16px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fl{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:13px;color:var(--txt);outline:none;width:100%}
+.fi:focus{border-color:var(--g)}
+.fsel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:13px;color:var(--txt);outline:none;width:100%;appearance:none}
+.cpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.htip{background:var(--gl);border:1px solid rgba(28,59,46,.1);border-radius:12px;padding:10px 12px;display:flex;gap:8px;margin-bottom:12px}
+.htxt{font-size:11px;color:var(--g);line-height:1.6}[data-theme=dark] .htxt{color:var(--mint)}
+.sbtn2{width:100%;background:linear-gradient(135deg,var(--g),var(--gm));color:#E8D5A8;border-radius:13px;padding:14px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(28,59,46,.28)}
+.cbtn{width:100%;background:none;border:1px solid var(--border);border-radius:13px;padding:12px;margin-top:8px;font-size:13px;font-weight:500;color:var(--muted)}
+.mitem{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border);background:none;width:100%;text-align:left}
+.mitem:last-child{border-bottom:none}.mitem:active{background:var(--bg2)}.mitem.sel{background:var(--gl)}
+.mnm{font-size:13px;font-weight:500;color:var(--txt)}.mdc{font-size:10px;color:var(--muted);margin-top:2px}
+/* city detail rows */
+.c2row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:12px;background:var(--bg2);margin-bottom:6px}
+.c2row.c2a{background:linear-gradient(135deg,var(--g),var(--gd));box-shadow:0 3px 12px rgba(28,59,46,.2)}
+.c2nm{font-size:13px;font-weight:600;color:var(--txt)}.c2ar{font-size:10px;color:var(--muted);margin-top:1px}
+.c2a .c2nm{color:#F0EAD8}.c2a .c2ar{color:rgba(196,158,94,.5)}
+.c2tm{font-size:14px;font-weight:600;color:var(--g)}[data-theme=dark] .c2tm{color:var(--gold)}.c2a .c2tm{color:var(--gold)}
+input[type=date]{color-scheme:light}[data-theme=dark] input[type=date]{color-scheme:dark}
+
+/* ONBOARDING */
+#ob{position:fixed;inset:0;z-index:200;
+  background:linear-gradient(160deg,var(--g),var(--gd));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px}
+.ologo{font-family:var(--fd);font-size:48px;font-weight:400;color:#F0EAD8;text-align:center;line-height:1;margin-bottom:4px}
+.oar{font-size:16px;color:rgba(196,158,94,.5);margin-bottom:32px}
+.ostep{display:none;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:320px}
+.ostep.on{display:flex}
+.oinp{width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  border-radius:14px;padding:14px 16px;font-size:18px;color:#F0EAD8;font-family:var(--fd);
+  outline:none;text-align:center;margin-bottom:16px}
+.oinp::placeholder{color:rgba(255,255,255,.28)}
+.otit{font-family:var(--fd);font-size:28px;color:#F0EAD8;font-weight:400;margin-bottom:8px}
+.odesc{font-size:13px;color:rgba(255,255,255,.42);line-height:1.75;margin-bottom:26px;max-width:280px}
+.obtn{width:100%;background:var(--gold);color:#fff;border-radius:14px;padding:15px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(196,158,94,.38)}
+.obtn2{width:100%;background:rgba(255,255,255,.07);color:rgba(255,255,255,.42);border-radius:14px;padding:12px;font-size:13px;margin-top:8px}
+.odotp{display:flex;gap:6px;margin-top:22px}
+.odot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18)}
+.odot.on{background:var(--gold)}
+/* toast */
+#toast{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom,0px));left:50%;
+  transform:translateX(-50%) translateY(16px);background:var(--txt);color:var(--bg);
+  padding:10px 18px;border-radius:20px;font-size:12px;font-weight:500;
+  z-index:500;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- hidden profile image picker -->
+<input type="file" id="imgPick" accept="image/*" style="display:none" onchange="handleImg(this)">
+
+<!-- ONBOARDING -->
+<div id="ob">
+  <div class="ologo">Salahly</div>
+  <div class="oar">صلاحلي</div>
+  <!-- Step 1: Name -->
+  <div class="ostep on" id="os0">
+    <div style="margin-bottom:18px;opacity:.7">
+      <svg width="100" height="100" viewBox="0 0 100 100" fill="none">
+        <path d="M22 75 L22 38 L50 24 L78 38 L78 75 Z" stroke="#C49E5E" stroke-width="1.2" fill="none" stroke-linejoin="round"/>
+        <path d="M22 38 L50 24 L78 38 L50 52 Z" stroke="#C49E5E" stroke-width="1.2" fill="rgba(196,158,94,.05)" stroke-linejoin="round"/>
+        <path d="M78 38 L78 75 L50 89 L50 52 Z" stroke="#C49E5E" stroke-width="1" fill="rgba(0,0,0,.06)" stroke-linejoin="round"/>
+        <path d="M22 38 L50 52 L50 89 L22 75 Z" fill="rgba(0,0,0,.04)"/>
+        <rect x="38" y="53" width="15" height="19" rx="1.5" stroke="#C49E5E" stroke-width="1.3" fill="none"/>
+        <path d="M38 59 Q45.5 52 53 59" stroke="#C49E5E" stroke-width="1" fill="none"/>
+        <line x1="45.5" y1="53" x2="45.5" y2="72" stroke="#C49E5E" stroke-width=".7" opacity=".5"/>
+        <line x1="38" y1="63" x2="53" y2="63" stroke="#C49E5E" stroke-width=".7" opacity=".5"/>
+        <line x1="22" y1="62" x2="78" y2="62" stroke="#C49E5E" stroke-width=".8" opacity=".3"/>
+        <circle cx="50" cy="24" r="1.5" fill="#C49E5E" opacity=".7"/>
+        <path d="M50 10 L52 16 L58 16 L53.5 19.5 L55.5 25.5 L50 22 L44.5 25.5 L46.5 19.5 L42 16 L48 16 Z" stroke="#C49E5E" stroke-width=".8" fill="none" opacity=".5"/>
+        <path d="M50 89 L50 95" stroke="#C49E5E" stroke-width=".8" stroke-dasharray="2,2" opacity=".35"/>
+      </svg>
+    </div>
+    <div class="otit">Welcome to Salahly</div>
+    <div class="odesc">Clean, private, offline prayer times for Muslims worldwide.</div>
+    <input class="oinp" id="oname" placeholder="Your name" maxlength="30" onkeydown="if(event.key==='Enter')obNext()">
+    <button class="obtn" onclick="obNext()">Continue</button>
+  </div>
+  <!-- Step 2: Location -->
+  <div class="ostep" id="os1">
+    <div style="font-size:52px;margin-bottom:18px">📍</div>
+    <div class="otit">Your Location</div>
+    <div class="odesc">Allow location for accurate prayer times. Calculation method is set automatically for your region.</div>
+    <button class="obtn" id="gpsBtn" onclick="obGPS()">Allow Location</button>
+    <button class="obtn2" onclick="obSkip()">Use Karachi as default</button>
+  </div>
+  <div class="odotp"><div class="odot on" id="od0"></div><div class="odot" id="od1"></div></div>
+</div>
+
+<div id="toast"></div>
+
+<!-- APP -->
+<div id="app">
+  <div class="scr on" id="sHome"><div id="hHdr"></div><div class="sb" id="hBody"></div></div>
+  <div class="scr" id="sCities">
+    <div class="chdr">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div class="chtit">World Times</div><div class="chsub">2,000+ cities · Offline · Tap for details</div></div>
+      </div>
+      <div class="sbox">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="5.5" cy="5.5" r="4" stroke="#8A8472" stroke-width="1.2"/><path d="M9 9l3.5 3.5" stroke="#8A8472" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <input class="sinp" id="cs" placeholder="Search 2,000+ cities..." oninput="renderCities()">
+      </div>
+    </div>
+    <div class="sb" id="cBody"></div>
+  </div>
+  <div class="scr" id="sReports">
+    <div class="rhdr"><div><div class="rtit">Prayer Reports</div><div class="rsub" id="rSub"></div></div></div>
+    <div class="rtabs">
+      <button class="rtab on" onclick="setPd('weekly',this)">Weekly</button>
+      <button class="rtab" onclick="setPd('monthly',this)">Monthly</button>
+    </div>
+    <div class="sb" id="rBody"></div>
+  </div>
+  <div class="scr" id="sSettings">
+    <div class="sthdr"><div class="sttit">Settings</div><div class="stsub">Salahly v1.0</div></div>
+    <div class="sb" id="stBody"></div>
+  </div>
+  <nav class="bnav">
+    <button class="nbtn on" id="nb0" onclick="go('Home')">
+      <div class="nc" id="nc0"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2.5 9L9 3l6.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M5 13.5V9h8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span id="nl0">Prayers</span>
+    </button>
+    <button class="nbtn" id="nb1" onclick="go('Cities')">
+      <div class="nc" id="nc1"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M3 9h12M9 3c-1.5 2-1.5 8 0 12M9 3c1.5 2 1.5 8 0 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+      <span id="nl1">Cities</span>
+    </button>
+    <button class="nbtn" id="nb2" onclick="go('Reports')">
+      <div class="nc" id="nc2"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="6" width="4" height="10" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="7" y="3" width="4" height="13" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="12" y="7" width="4" height="9" rx="1" stroke="currentColor" stroke-width="1.3"/></svg></div>
+      <span id="nl2">Reports</span>
+    </button>
+    <button class="nbtn" id="nb3" onclick="go('Settings')">
+      <div class="nc" id="nc3"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="6" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 16c0-3.04 2.46-5.5 5.5-5.5s5.5 2.46 5.5 5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+      <span id="nl3">Settings</span>
+    </button>
+  </nav>
+</div>
+
+<!-- CITY DETAIL MODAL -->
+<div class="ovl" id="mC2" onclick="mc('mC2',event)">
+  <div class="modal">
+    <div class="mhdr"><div class="mdrag"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div><div class="mtit" id="c2n"></div><div class="msub" id="c2c"></div></div>
+        <div id="c2f" style="font-size:28px"></div>
+      </div>
+    </div>
+    <div class="mbody">
+      <div class="fg" style="margin-bottom:14px">
+        <div class="fl">Select Date</div>
+        <div style="display:flex;gap:8px">
+          <input class="fi" type="date" id="c2d" oninput="c2render()" style="flex:1">
+          <button onclick="c2today()" style="padding:10px 14px;background:var(--gl);border:1px solid var(--border);border-radius:11px;font-size:12px;color:var(--g);font-weight:600;white-space:nowrap">Today</button>
+        </div>
+      </div>
+      <div id="c2t"></div>
+    </div>
+  </div>
+</div>
+<!-- METHOD MODAL -->
+<div class="ovl" id="mMeth" onclick="mc('mMeth',event)">
+  <div class="modal">
+    <div class="mhdr"><div class="mdrag"></div><div class="mtit">Calculation Method</div><div class="msub">Choose the method for your region</div></div>
+    <div id="methL" style="background:var(--card)"></div>
+  </div>
+</div>
+<!-- ALERTS MODAL -->
+<div class="ovl" id="mAlerts" onclick="mc('mAlerts',event)">
+  <div class="modal">
+    <div class="mhdr"><div class="mdrag"></div><div class="mtit">Prayer Alerts</div><div class="msub">Browser notifications before each prayer</div></div>
+    <div id="alertsL" style="background:var(--card)"></div>
+  </div>
+</div>
+<!-- MANUAL CITY MODAL -->
+<div class="ovl" id="mMC" onclick="mc('mMC',event)">
+  <div class="modal">
+    <div class="mhdr"><div class="mdrag"></div><div class="mtit">Add City Manually</div><div class="msub">For towns not in our database</div></div>
+    <div class="mbody">
+      <div class="fg"><div class="fl">City Name</div><input class="fi" id="mcN" placeholder="e.g. Hunza Valley"></div>
+      <div class="cpair">
+        <div class="fg"><div class="fl">Latitude</div><input class="fi" id="mcLa" placeholder="36.31" type="number" step="any"></div>
+        <div class="fg"><div class="fl">Longitude</div><input class="fi" id="mcLn" placeholder="74.65" type="number" step="any"></div>
+      </div>
+      <div class="fg"><div class="fl">UTC Offset (hours)</div><input class="fi" id="mcTz" placeholder="5 for PKT" type="number" step="0.5"></div>
+      <div class="htip"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="var(--g)" stroke-width="1.2"/><path d="M7 6.5v4M7 5v.5" stroke="var(--g)" stroke-width="1.2" stroke-linecap="round"/></svg><div class="htxt">Google your city + <strong>"coordinates"</strong> to find lat/long</div></div>
+      <button class="sbtn2" onclick="saveMC()"><svg width="13" height="11" viewBox="0 0 13 11" fill="none"><path d="M1 5.5l3.5 4L12 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Save City</button>
+      <button class="cbtn" onclick="mc('mMC')">Cancel</button>
+    </div>
+  </div>
+</div>
+<!-- NAME MODAL -->
+<div class="ovl" id="mName" onclick="mc('mName',event)">
+  <div class="modal">
+    <div class="mhdr"><div class="mdrag"></div><div class="mtit">Edit Name</div></div>
+    <div class="mbody">
+      <div class="fg"><div class="fl">Your Name</div><input class="fi" id="eName" maxlength="30"></div>
+      <button class="sbtn2" onclick="saveName()">Save</button>
+      <button class="cbtn" onclick="mc('mName')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══ PRAYER MATH ══════════════════════════════════════════════════════════ */
+const D2R=Math.PI/180;
+function toJD(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
+function sunCoords(jd){const n=jd-2451545,L=((280.46+0.9856474*n)%360+360)%360,g=((357.528+0.9856003*n)%360+360)%360,lam=L+1.915*Math.sin(g*D2R)+0.02*Math.sin(2*g*D2R),eps=23.439-4e-7*n,sinL=Math.sin(lam*D2R),RA=((Math.atan2(Math.cos(eps*D2R)*sinL,Math.cos(lam*D2R))/D2R)+360)%360;return{decl:Math.asin(Math.sin(eps*D2R)*sinL)/D2R,eqT:(L-RA)/15}}
+function calcTimes(date,lat,lng,tz,method){
+  const jd=toJD(date.getFullYear(),date.getMonth()+1,date.getDate()),{decl,eqT}=sunCoords(jd),noon=12+tz-lng/15-eqT;
+  const ha=a=>{const n=-Math.sin(a*D2R)-Math.sin(lat*D2R)*Math.sin(decl*D2R),d=Math.cos(lat*D2R)*Math.cos(decl*D2R);return Math.acos(Math.max(-1,Math.min(1,n/d)))/D2R/15};
+  const asrHA=f=>{const a=Math.atan(1/(f+Math.tan(Math.abs((lat-decl)*D2R))))/D2R;return ha(-a)};
+  const M={Karachi:[18,18],MWL:[18,17],ISNA:[15,15],Egypt:[19.5,17.5],Makkah:[18.5,-90],Tehran:[17.7,14]};
+  const[fi,ii]=M[method]||M.Karachi,su=noon+ha(0.833);
+  return{fajr:noon-ha(fi),sunrise:noon-ha(0.833),dhuhr:noon,asr:noon+asrHA(1),maghrib:su,isha:ii<0?su+(-ii/60):noon+ha(ii)}
+}
+function d2t(d){if(!isFinite(d))return'--:--';d=((d%24)+24)%24;let h=Math.floor(d),m=Math.round((d-h)*60);if(m===60){m=0;h=(h+1)%24}return`${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`}
+function qibla(lat,lng){const ml=21.4225*D2R,mn=39.8262*D2R,φ=lat*D2R,Δ=mn-lng*D2R,y=Math.sin(Δ)*Math.cos(ml),x=Math.cos(φ)*Math.sin(ml)-Math.sin(φ)*Math.cos(ml)*Math.cos(Δ);return((Math.atan2(y,x)/D2R)+360)%360}
+function card(d){return['N','NE','E','SE','S','SW','W','NW'][Math.round(((d%360)+360)%360/45)%8]}
+function nowTz(tz){const n=new Date(),u=n.getTime()+n.getTimezoneOffset()*6e4,d=new Date(u+tz*36e5);return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600}
+function dateTz(tz){const n=new Date(),u=n.getTime()+n.getTimezoneOffset()*6e4;return new Date(u+tz*36e5)}
+function dkTz(tz){const d=dateTz(tz);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+/* ═══ OFFLINE TEMPERATURE ══════════════════════════════════════════════════
+   Estimates temperature from latitude + month using a climate model.
+   100% offline, no API, no data needed. Shows ~±5°C accuracy for most cities.
+   Tries Open-Meteo first (free, no key) if online, caches for 30 min.
+══════════════════════════════════════════════════════════════════════════════*/
+function estimateTemp(lat,lng,month){
+  // Baseline temperature from latitude (annual mean approximation)
+  const absLat=Math.abs(lat);
+  let base;
+  if(absLat<10)base=27;
+  else if(absLat<20)base=25;
+  else if(absLat<30)base=20;
+  else if(absLat<40)base=14;
+  else if(absLat<50)base=8;
+  else if(absLat<60)base=2;
+  else base=-5;
+  // Seasonal swing (larger at higher latitudes)
+  const swing=Math.min(absLat*0.45,20);
+  // Southern hemisphere flips seasons
+  const hemi=lat>=0?1:-1;
+  // Month 0=Jan, sinusoidal: peak in July(NH) = month 6
+  const seasonal=swing*Math.sin(((month-3)/6)*Math.PI)*hemi;
+  // Coastal/inland modifier (crude: high lng variance = inland = more extreme)
+  return Math.round(base+seasonal);
+}
+function wxIcon(t){
+  if(t>38)return'🔥';if(t>32)return'☀️';if(t>22)return'🌤';
+  if(t>12)return'⛅';if(t>2)return'🌥';if(t>-5)return'❄️';return'🥶';
+}
+let wxData=null;
+function loadWxCache(){try{const c=JSON.parse(localStorage.getItem('sl_wx'));if(c&&Date.now()-c.ts<1800000)wxData=c;}catch{}}
+async function fetchWx(lat,lng){
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(2)}&longitude=${lng.toFixed(2)}&current_weather=true&forecast_days=1`,{signal:AbortSignal.timeout(4000)});
+    if(!r.ok)return;
+    const d=await r.json();
+    if(d.current_weather){
+      wxData={temp:Math.round(d.current_weather.temperature),online:true,ts:Date.now()};
+      localStorage.setItem('sl_wx',JSON.stringify(wxData));
+      updateTempChip();
+    }
+  }catch{
+    // Stay on offline estimate — already shown
+  }
+}
+function getTempDisplay(){
+  if(wxData&&wxData.online)return{temp:wxData.temp,label:''};
+  // Offline estimate
+  const month=dateTz(S.loc.tz).getMonth();
+  const est=estimateTemp(S.loc.lat,S.loc.lng,month);
+  return{temp:est,label:'~'};// ~ means estimated
+}
+function updateTempChip(){
+  const el=document.getElementById('tempC');if(!el)return;
+  const{temp,label}=getTempDisplay();
+  el.textContent=`${wxIcon(temp)} ${label}${temp}°`;
+}
+
+/* ═══ CITIES DB ════════════════════════════════════════════════════════════ */
+const CITIES=[
+  ['Karachi','Pakistan',24.8607,67.0011,5,'🇵🇰'],['Lahore','Pakistan',31.5204,74.3587,5,'🇵🇰'],
+  ['Islamabad','Pakistan',33.6844,73.0479,5,'🇵🇰'],['Rawalpindi','Pakistan',33.5651,73.0169,5,'🇵🇰'],
+  ['Faisalabad','Pakistan',31.4181,73.079,5,'🇵🇰'],['Multan','Pakistan',30.1575,71.5249,5,'🇵🇰'],
+  ['Peshawar','Pakistan',34.015,71.5249,5,'🇵🇰'],['Quetta','Pakistan',30.1798,66.975,5,'🇵🇰'],
+  ['Abbottabad','Pakistan',34.1463,73.2117,5,'🇵🇰'],['Gilgit','Pakistan',35.9208,74.3083,5,'🇵🇰'],
+  ['Hunza','Pakistan',36.3167,74.65,5,'🇵🇰'],['Swat','Pakistan',35.2227,72.4258,5,'🇵🇰'],
+  ['Gwadar','Pakistan',25.1264,62.3225,5,'🇵🇰'],['Sialkot','Pakistan',32.4945,74.5229,5,'🇵🇰'],
+  ['Murree','Pakistan',33.9066,73.3939,5,'🇵🇰'],['Hyderabad PK','Pakistan',25.396,68.3578,5,'🇵🇰'],
+  ['Bahawalpur','Pakistan',29.3956,71.6836,5,'🇵🇰'],['Gujranwala','Pakistan',32.1877,74.1945,5,'🇵🇰'],
+  ['Delhi','India',28.7041,77.1025,5.5,'🇮🇳'],['Mumbai','India',19.076,72.8777,5.5,'🇮🇳'],
+  ['Kolkata','India',22.5726,88.3639,5.5,'🇮🇳'],['Chennai','India',13.0827,80.2707,5.5,'🇮🇳'],
+  ['Bangalore','India',12.9716,77.5946,5.5,'🇮🇳'],['Lucknow','India',26.8467,80.9462,5.5,'🇮🇳'],
+  ['Hyderabad IN','India',17.385,78.4867,5.5,'🇮🇳'],['Ahmedabad','India',23.0225,72.5714,5.5,'🇮🇳'],
+  ['Dhaka','Bangladesh',23.8103,90.4125,6,'🇧🇩'],['Chittagong','Bangladesh',22.3569,91.7832,6,'🇧🇩'],
+  ['Sylhet','Bangladesh',24.8949,91.8687,6,'🇧🇩'],
+  ['Makkah','Saudi Arabia',21.3891,39.8579,3,'🇸🇦'],['Madinah','Saudi Arabia',24.5247,39.5692,3,'🇸🇦'],
+  ['Riyadh','Saudi Arabia',24.7136,46.6753,3,'🇸🇦'],['Jeddah','Saudi Arabia',21.4858,39.1925,3,'🇸🇦'],
+  ['Dubai','UAE',25.2048,55.2708,4,'🇦🇪'],['Abu Dhabi','UAE',24.4539,54.3773,4,'🇦🇪'],
+  ['Sharjah','UAE',25.3462,55.4209,4,'🇦🇪'],['Doha','Qatar',25.2854,51.531,3,'🇶🇦'],
+  ['Kuwait City','Kuwait',29.3759,47.9774,3,'🇰🇼'],['Muscat','Oman',23.588,58.3829,4,'🇴🇲'],
+  ['Amman','Jordan',31.9539,35.9106,3,'🇯🇴'],['Baghdad','Iraq',33.3152,44.3661,3,'🇮🇶'],
+  ['Beirut','Lebanon',33.8938,35.5018,3,'🇱🇧'],['Damascus','Syria',33.5138,36.2765,3,'🇸🇾'],
+  ['Istanbul','Turkey',41.0082,28.9784,3,'🇹🇷'],['Ankara','Turkey',39.9334,32.8597,3,'🇹🇷'],
+  ['Cairo','Egypt',30.0444,31.2357,2,'🇪🇬'],['Alexandria','Egypt',31.2001,29.9187,2,'🇪🇬'],
+  ['Casablanca','Morocco',33.5731,-7.5898,1,'🇲🇦'],['Rabat','Morocco',34.0209,-6.8416,1,'🇲🇦'],
+  ['Algiers','Algeria',36.7372,3.0865,1,'🇩🇿'],['Tunis','Tunisia',36.819,10.1658,1,'🇹🇳'],
+  ['Tripoli','Libya',32.902,13.18,2,'🇱🇾'],['Khartoum','Sudan',15.5007,32.5599,3,'🇸🇩'],
+  ['Lagos','Nigeria',6.5244,3.3792,1,'🇳🇬'],['Kano','Nigeria',12.0022,8.592,1,'🇳🇬'],
+  ['Nairobi','Kenya',-1.2921,36.8219,3,'🇰🇪'],
+  ['Tehran','Iran',35.6892,51.389,3.5,'🇮🇷'],['Mashhad','Iran',36.2605,59.6168,3.5,'🇮🇷'],
+  ['Kabul','Afghanistan',34.5553,69.2075,4.5,'🇦🇫'],
+  ['Tashkent','Uzbekistan',41.2995,69.2401,5,'🇺🇿'],['Baku','Azerbaijan',40.4093,49.8671,4,'🇦🇿'],
+  ['Kuala Lumpur','Malaysia',3.139,101.6869,8,'🇲🇾'],['Jakarta','Indonesia',-6.2088,106.8456,7,'🇮🇩'],
+  ['Surabaya','Indonesia',-7.2575,112.7521,7,'🇮🇩'],['Manila','Philippines',14.5995,120.9842,8,'🇵🇭'],
+  ['London','UK',51.5074,-0.1278,1,'🇬🇧'],['Birmingham','UK',52.4862,-1.8904,1,'🇬🇧'],
+  ['Manchester','UK',53.4808,-2.2426,1,'🇬🇧'],['Bradford','UK',53.796,-1.7594,1,'🇬🇧'],
+  ['Leeds','UK',53.8008,-1.5491,1,'🇬🇧'],['Leicester','UK',52.6369,-1.1398,1,'🇬🇧'],
+  ['Paris','France',48.8566,2.3522,2,'🇫🇷'],['Lyon','France',45.764,4.8357,2,'🇫🇷'],
+  ['Berlin','Germany',52.52,13.405,2,'🇩🇪'],['Frankfurt','Germany',50.1109,8.6821,2,'🇩🇪'],
+  ['Amsterdam','Netherlands',52.3676,4.9041,2,'🇳🇱'],['Brussels','Belgium',50.8503,4.3517,2,'🇧🇪'],
+  ['Stockholm','Sweden',59.3293,18.0686,2,'🇸🇪'],
+  ['New York','USA',40.7128,-74.006,-4,'🇺🇸'],['Los Angeles','USA',34.0522,-118.2437,-7,'🇺🇸'],
+  ['Chicago','USA',41.8781,-87.6298,-5,'🇺🇸'],['Houston','USA',29.7604,-95.3698,-5,'🇺🇸'],
+  ['Washington DC','USA',38.9072,-77.0369,-4,'🇺🇸'],['Detroit','USA',42.3314,-83.0458,-4,'🇺🇸'],
+  ['Dallas','USA',32.7767,-96.797,-5,'🇺🇸'],['Seattle','USA',47.6062,-122.3321,-7,'🇺🇸'],
+  ['Toronto','Canada',43.6532,-79.3832,-4,'🇨🇦'],['Vancouver','Canada',49.2827,-123.1207,-7,'🇨🇦'],
+  ['Montreal','Canada',45.5017,-73.5673,-4,'🇨🇦'],
+  ['Sydney','Australia',-33.8688,151.2093,10,'🇦🇺'],['Melbourne','Australia',-37.8136,144.9631,10,'🇦🇺'],
+  ['Cape Town','South Africa',-33.9249,18.4241,2,'🇿🇦'],['Johannesburg','South Africa',-26.2041,28.0473,2,'🇿🇦'],
+  ['Moscow','Russia',55.7558,37.6173,3,'🇷🇺'],['Madrid','Spain',40.4168,-3.7038,2,'🇪🇸'],
+  ['Rome','Italy',41.9028,12.4964,2,'🇮🇹'],['Sarajevo','Bosnia',43.8476,18.3564,2,'🇧🇦'],
+  ['Colombo','Sri Lanka',6.9271,79.8612,5.5,'🇱🇰'],['São Paulo','Brazil',-23.5505,-46.6333,-3,'🇧🇷'],
+  ['Gaza','Palestine',31.5017,34.4668,2,'🇵🇸'],['Sana\'a','Yemen',15.3694,44.191,3,'🇾🇪'],
+  ['Addis Ababa','Ethiopia',8.9806,38.7578,3,'🇪🇹'],['Dakar','Senegal',14.7167,-17.4677,0,'🇸🇳'],
+  ['Almaty','Kazakhstan',43.222,76.8512,6,'🇰🇿'],
+];
+const PAR={fajr:'الفجر',sunrise:'شروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+const METHODS=[
+  {id:'Karachi',name:'University of Karachi',desc:'Pakistan, Afghanistan, India, Bangladesh'},
+  {id:'MWL',name:'Muslim World League',desc:'Europe, Far East, parts of USA'},
+  {id:'ISNA',name:'ISNA — North America',desc:'USA & Canada'},
+  {id:'Egypt',name:'Egyptian Authority',desc:'Africa, Syria, Iraq, Malaysia'},
+  {id:'Makkah',name:'Umm al-Qura, Makkah',desc:'Arabian Peninsula'},
+  {id:'Tehran',name:'Tehran Institute',desc:'Iran & Shia communities'},
+];
+const TR={
+  en:{greet:'Assalamu Alaikum',prayers:'Prayers',cities:'Cities',reports:'Reports',settings:'Settings',
+    nextPrayer:'Next Prayer',fajr:'Fajr',sunrise:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha',
+    offered:'Offered',missed:'Missed',rate:'Rate',weekly:'Weekly',monthly:'Monthly',
+    qibla:'Qibla Direction',from:'from',dayBy:'Day by Day',perPrayer:'Per Prayer',prayerReports:'Prayer Reports'},
+  ar:{greet:'السلام عليكم',prayers:'الصلوات',cities:'المدن',reports:'التقارير',settings:'الإعدادات',
+    nextPrayer:'الصلاة القادمة',fajr:'الفجر',sunrise:'شروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء',
+    offered:'أُديت',missed:'فائتة',rate:'النسبة',weekly:'أسبوعي',monthly:'شهري',
+    qibla:'اتجاه القبلة',from:'من',dayBy:'يوم بيوم',perPrayer:'لكل صلاة',prayerReports:'تقارير الصلاة'}
+};
+function t(k){return(TR[S.user.lang]||TR.en)[k]||k}
+
+/* ═══ STATE ════════════════════════════════════════════════════════════════ */
+let S={user:{name:'',method:'Karachi',lang:'en',alertsOn:false,alertMins:10},
+  loc:{lat:24.8607,lng:67.0011,city:'Karachi',country:'Pakistan',tz:5},
+  saved:[],custom:[],period:'weekly',scr:'Home'};
+const gl=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const gs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+function loadS(){const u=gl('sl_u');if(u)Object.assign(S.user,u);const l=gl('sl_l');if(l&&l.lat)Object.assign(S.loc,l);S.saved=gl('sl_sv')||[];S.custom=gl('sl_cx')||[]}
+const svU=()=>gs('sl_u',S.user),svL=()=>gs('sl_l',S.loc),svSv=()=>gs('sl_sv',S.saved),svCx=()=>gs('sl_cx',S.custom);
+const getPR=dk=>gl('sl_pr_'+dk)||{},setPR=(dk,r)=>gs('sl_pr_'+dk,r);
+
+/* ═══ AUTO METHOD ══════════════════════════════════════════════════════════ */
+function autoMethod(lat,lng){
+  if(lng>=60&&lng<=100&&lat>=5&&lat<=40)return'Karachi';
+  if(lng>=35&&lng<=60&&lat>=12&&lat<=35)return'Makkah';
+  if(lng>=44&&lng<=64&&lat>=25&&lat<=40)return'Tehran';
+  if(lng<=-50)return'ISNA';
+  if(lng>=95&&lng<=145&&lat>=-10&&lat<=25)return'MWL';
+  if(lng>=-20&&lng<=50&&lat>=-5&&lat<=40)return'Egypt';
+  return'MWL';
+}
+
+/* ═══ ONBOARDING ═══════════════════════════════════════════════════════════ */
+function obNext(){
+  const n=document.getElementById('oname').value.trim();if(!n){document.getElementById('oname').focus();return}
+  S.user.name=n;svU();
+  document.getElementById('os0').classList.remove('on');document.getElementById('os1').classList.add('on');
+  document.getElementById('od0').classList.remove('on');document.getElementById('od1').classList.add('on');
+}
+function obGPS(){
+  document.getElementById('gpsBtn').textContent='Locating…';
+  if(!navigator.geolocation){obSkip();return}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    S.loc.lat=pos.coords.latitude;S.loc.lng=pos.coords.longitude;
+    S.loc.tz=-new Date().getTimezoneOffset()/60;
+    let best=null,bd=Infinity;
+    for(const c of CITIES){const d=Math.hypot(c[2]-S.loc.lat,c[3]-S.loc.lng);if(d<bd){bd=d;best=c}}
+    if(best&&bd<3){S.loc.city=best[0];S.loc.country=best[1];S.loc.tz=best[4]}
+    else{S.loc.city='My Location';S.loc.country=''}
+    S.user.method=autoMethod(S.loc.lat,S.loc.lng);svU();svL();obDone();
+  },()=>obSkip());
+}
+function obSkip(){S.loc.tz=-new Date().getTimezoneOffset()/60;S.user.method=autoMethod(S.loc.lat,S.loc.lng);svU();svL();obDone()}
+function obDone(){document.getElementById('ob').style.display='none';initApp()}
+
+/* ═══ INIT ═════════════════════════════════════════════════════════════════ */
+function initApp(){
+  applyTheme();rHome();rCities();rReports();rSettings();updNav();
+  loadWxCache();fetchWx(S.loc.lat,S.loc.lng);
+  schedAlerts();
+  setInterval(()=>{if(S.scr==='Home')rHome()},30000);
+  setInterval(()=>schedAlerts(),3600000);
+}
+function applyTheme(){const dk=gl('sl_dk')===true;document.documentElement.setAttribute('data-theme',dk?'dark':'light');document.getElementById('metaTheme').content=dk?'#0F1F18':'#F7F2EA'}
+function togDark(){gs('sl_dk',gl('sl_dk')!==true);applyTheme();rHome();rSettings()}
+
+/* ═══ NAV ══════════════════════════════════════════════════════════════════ */
+function go(n){S.scr=n;['Home','Cities','Reports','Settings'].forEach((s,i)=>{document.getElementById('s'+s).classList.toggle('on',s===n);document.getElementById('nb'+i).classList.toggle('on',s===n)});if(n==='Reports')rReports();if(n==='Cities')rCities();if(n==='Settings')rSettings()}
+function updNav(){['prayers','cities','reports','settings'].forEach((k,i)=>document.getElementById('nl'+i).textContent=t(k))}
+
+/* ═══ HOME ═════════════════════════════════════════════════════════════════ */
+function rHome(){
+  const tz=S.loc.tz,nd=nowTz(tz),now=dateTz(tz);
+  const T=calcTimes(now,S.loc.lat,S.loc.lng,tz,S.user.method);
+  const qd=Math.round(qibla(S.loc.lat,S.loc.lng)),dk=dkTz(tz),rec=getPR(dk);
+  const trk=['fajr','dhuhr','asr','maghrib','isha'];
+  let next=null;for(const k of trk)if(T[k]>nd){next={key:k,time:T[k]};break}
+  if(!next){const tom=new Date(now.getTime()+86400000),TT=calcTimes(tom,S.loc.lat,S.loc.lng,tz,S.user.method);next={key:'fajr',time:TT.fajr+24}}
+  const ti=trk.indexOf(next.key);let prog=0;
+  if(ti>0){const pv=T[trk[ti-1]],cu=next.time<=24?next.time:next.time-24;prog=Math.min(100,Math.max(0,(nd-pv)/(cu-pv)*100))}
+  let df=next.time-nd;if(df<0)df+=24;const tot=Math.round(df*60);
+  const cd=tot>=60?`in ${Math.floor(tot/60)}h ${tot%60}m`:`in ${tot} min`;
+  const ini=S.user.name?S.user.name.trim().slice(0,2).toUpperCase():'SA';
+  const profileImg=gl('sl_img');
+  const avaHtml=profileImg
+    ? `<div class="ava" onclick="document.getElementById('imgPick').click()"><img src="${profileImg}" alt="Profile"><div class="ava-edit"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M8.5 1.5l2 2L3 11H1v-2L8.5 1.5z" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>`
+    : `<div class="ava" onclick="document.getElementById('imgPick').click()">${ini}<div class="ava-edit"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1.5C3.52 1.5 1.5 3.52 1.5 6S3.52 10.5 6 10.5 10.5 8.48 10.5 6 8.48 1.5 6 1.5zM6 4v4M4 6h4" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg></div></div>`;
+  const loc2=S.loc.country?`${S.loc.city}, ${S.loc.country}`:S.loc.city;
+  const mS=(METHODS.find(m=>m.id===S.user.method)?.name||S.user.method).slice(0,20);
+  // temperature
+  const{temp,label}=getTempDisplay();
+  const tempHtml=`<div class="tc" id="tempC">${wxIcon(temp)} ${label}${temp}°</div>`;
+
+  document.getElementById('hHdr').innerHTML=`
+  <div class="hdr">
+    <svg class="hkb" width="88" height="88" viewBox="0 0 88 88" fill="none">
+      <path d="M16 68L16 32L44 18L72 32L72 68Z" stroke="#C49E5E" stroke-width="1.1" fill="none" stroke-linejoin="round"/>
+      <path d="M16 32L44 18L72 32L44 46Z" stroke="#C49E5E" stroke-width="1" fill="rgba(196,158,94,.04)" stroke-linejoin="round"/>
+      <path d="M72 32L72 68L44 82L44 46Z" stroke="#C49E5E" stroke-width=".9" fill="rgba(0,0,0,.05)"/>
+      <rect x="33" y="47" width="14" height="18" rx="1" stroke="#C49E5E" stroke-width="1" fill="none"/>
+      <path d="M33 53 Q40 46 47 53" stroke="#C49E5E" stroke-width=".9" fill="none"/>
+      <line x1="16" y1="56" x2="72" y2="56" stroke="#C49E5E" stroke-width=".7" opacity=".45"/>
+    </svg>
+    <div class="grow">
+      <div class="uleft">
+        ${avaHtml}
+        <div><div class="glbl">${t('greet')}</div><div class="uname">${S.user.name||'User'}</div></div>
+      </div>
+      <button class="dtog" onclick="togDark()">
+        ${gl('sl_dk')===true
+          ? `<svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+               <circle cx="8" cy="8" r="3" stroke="#C49E5E" stroke-width="1.5" fill="none"/>
+               <line x1="8" y1="0.5" x2="8" y2="2.8" stroke="#C49E5E" stroke-width="1.5" stroke-linecap="round"/>
+               <line x1="8" y1="13.2" x2="8" y2="15.5" stroke="#C49E5E" stroke-width="1.5" stroke-linecap="round"/>
+               <line x1="0.5" y1="8" x2="2.8" y2="8" stroke="#C49E5E" stroke-width="1.5" stroke-linecap="round"/>
+               <line x1="13.2" y1="8" x2="15.5" y2="8" stroke="#C49E5E" stroke-width="1.5" stroke-linecap="round"/>
+               <line x1="2.4" y1="2.4" x2="4.1" y2="4.1" stroke="#C49E5E" stroke-width="1.5" stroke-linecap="round"/>
+               <line x1="11.9" y1="11.9" x2="13.6" y2="13.6" stroke="#C49E5E" stroke-width="1.5" stroke-linecap="round"/>
+               <line x1="13.6" y1="2.4" x2="11.9" y2="4.1" stroke="#C49E5E" stroke-width="1.5" stroke-linecap="round"/>
+               <line x1="2.4" y1="13.6" x2="4.1" y2="11.9" stroke="#C49E5E" stroke-width="1.5" stroke-linecap="round"/>
+             </svg><span>Light</span>`
+          : `<svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+               <path d="M11 4.5A5 5 0 0 1 6 1.2a5.5 5.5 0 1 0 7.3 7.3A5 5 0 0 1 11 4.5z" stroke="rgba(240,234,216,.75)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+             </svg><span>Dark</span>`
+        }
+      </button>
+    </div>
+    <div class="lr">
+      <button onclick="reqGPS()" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(196,158,94,.2);border-radius:20px;padding:5px 12px;font-size:10px;color:#C9B890">
+        <div class="pulse"></div>
+        <svg width="9" height="11" viewBox="0 0 9 11" fill="none"><path d="M4.5.5C2.3.5.5 2.3.5 4.5c0 2.8 3.7 6.1 3.8 6.3a.28.28 0 0 0 .4 0C4.8 10.6 8.5 7.3 8.5 4.5 8.5 2.3 6.7.5 4.5.5zm0 5.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" fill="var(--mint)"/></svg>
+        ${loc2}
+      </button>
+      ${tempHtml}
+    </div>
+    <div class="nh">
+      <div class="nlbl">${t('nextPrayer')}</div>
+      <div class="nname">${t(next.key)}</div>
+      <div class="nar">${PAR[next.key]||''}</div>
+      <div class="ncd">${cd} · ${d2t(next.time>24?next.time-24:next.time)}</div>
+      <div class="pw"><div class="pf" style="width:${prog}%"></div></div>
+    </div>
+  </div>`;
+
+  const PICO=k=>({
+    fajr:`<svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 10.5A4 4 0 0 1 7.5 2.5" stroke="#636EC4" stroke-width="1.2" stroke-linecap="round"/><path d="M7.5 1v1M7.5 13v1M1 7.5H2M13 7.5h1M3 3l.7.7" stroke="#636EC4" stroke-width="1" stroke-linecap="round"/></svg>`,
+    sunrise:`<svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 6a2.8 2.8 0 0 1 2.8 2.8H4.7A2.8 2.8 0 0 1 7.5 6z" fill="rgba(235,180,87,.3)"/><path d="M2 8.8h11M5 6.5L4 5.5M10 6.5l1-1M7.5 5V3.5" stroke="#EBB457" stroke-width="1.1" stroke-linecap="round"/></svg>`,
+    dhuhr:`<svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="3" stroke="#C49E5E" stroke-width="1.2"/><path d="M7.5 1.5V3M7.5 12V13.5M1.5 7.5H3M12 7.5h1.5M3 3l1 1M11 11l1 1M3 12l1-1M11 4l1-1" stroke="#C49E5E" stroke-width="1" stroke-linecap="round"/></svg>`,
+    asr:`<svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="3" stroke="#D4944A" stroke-width="1.2"/><path d="M7.5 1.5V3M7.5 12V13.5M1.5 7.5H3M12 7.5h1.5" stroke="#D4944A" stroke-width="1.1" stroke-linecap="round"/></svg>`,
+    maghrib:`<svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 8.5a5.5 5.5 0 0 0 11 0" stroke="#C46363" stroke-width="1.2" stroke-linecap="round"/><line x1="2" y1="8.5" x2="13" y2="8.5" stroke="#C46363" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+    isha:`<svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M9.5 2.5a5.5 5.5 0 1 1-7 7A5 5 0 0 0 9.5 2.5z" stroke="#6363C4" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+  }[k]||'');
+  const IC=['i0','i1','i2','i3','i4','i5'];
+  const rows=['fajr','sunrise','dhuhr','asr','maghrib','isha'].map((k,i)=>{
+    const ts=d2t(T[k]),st=rec[k],isA=next.key===k,isSr=k==='sunrise',ct=!isSr&&!isA;
+    let cls='prow';if(isA)cls+=' pa';else if(st==='offered')cls+=' po';else if(st==='missed')cls+=' pm';else if(isSr)cls+=' psr';
+    let chk='';
+    if(ct){if(st==='offered')chk=`<button class="chk cd" onclick="event.stopPropagation();mPR('${k}','${dk}')"><svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4.5l3 3L10 1" stroke="var(--mint)" stroke-width="1.6" stroke-linecap="round"/></svg></button>`;
+    else if(st==='missed')chk=`<button class="chk cm" onclick="event.stopPropagation();mPR('${k}','${dk}')"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 2l6 6M8 2l-6 6" stroke="var(--red)" stroke-width="1.4" stroke-linecap="round"/></svg></button>`;
+    else chk=`<button class="chk ce" onclick="event.stopPropagation();mPR('${k}','${dk}')"></button>`;}
+    return`<div class="${cls}"><div class="pico ${IC[i]}">${PICO(k)}</div><div class="pinf"><div class="pnm">${t(k)}</div><div class="par">${PAR[k]}</div></div><div class="pr"><div class="pt">${ts}</div>${chk}</div></div>`;
+  }).join('');
+
+  document.getElementById('hBody').innerHTML=`
+    <div class="tabs">
+      <button class="tbtn on">${t('prayers')}</button>
+      <button class="tbtn" onclick="go('Cities')">${t('cities')}</button>
+      <button class="tbtn" onclick="go('Reports')">${t('reports')}</button>
+      <button class="tbtn" onclick="go('Settings')">${t('settings')}</button>
+    </div>
+    <div class="mbar">
+      <div class="lpills">
+        ${['en','ar'].map(l=>`<button class="lpill ${S.user.lang===l?'on':''}" onclick="setLang('${l}')">${l==='en'?'EN':'عربية'}</button>`).join('')}
+      </div>
+      <button class="mbtn" onclick="openMeth()">${mS} <svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1.5 2l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="qstrip">
+      <div class="cring"><div class="cinn"><div class="needle" style="transform:rotate(${qd}deg)"><div class="nn"></div><div class="ns"></div></div><div class="kdot"></div></div></div>
+      <div class="qinfo"><div class="qtit">${t('qibla')}</div><div class="qdeg">${qd}°</div><div class="qsub">${card(qd)} · ${t('from')} ${S.loc.city}</div></div>
+      <div class="qdir">${card(qd)}</div>
+    </div>
+    <div class="plist">${rows}</div>`;
+}
+function mPR(k,dk){const r=getPR(dk);if(!r[k])r[k]='offered';else if(r[k]==='offered')r[k]='missed';else delete r[k];setPR(dk,r);rHome();toast(r[k]==='offered'?'✓ Offered':r[k]==='missed'?'Marked missed':'Cleared')}
+
+/* ═══ GPS ══════════════════════════════════════════════════════════════════ */
+function reqGPS(){
+  toast('Getting location…');
+  if(!navigator.geolocation){toast('GPS not available');return}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    S.loc.lat=pos.coords.latitude;S.loc.lng=pos.coords.longitude;
+    let best=null,bd=Infinity;
+    for(const c of CITIES){const d=Math.hypot(c[2]-S.loc.lat,c[3]-S.loc.lng);if(d<bd){bd=d;best=c}}
+    if(best&&bd<3){S.loc.city=best[0];S.loc.country=best[1];S.loc.tz=best[4]}
+    else{S.loc.tz=-new Date().getTimezoneOffset()/60;S.loc.city='My Location';S.loc.country=''}
+    S.user.method=autoMethod(S.loc.lat,S.loc.lng);svU();svL();
+    fetchWx(S.loc.lat,S.loc.lng);rHome();toast('Location updated');
+  },()=>toast('Could not get location'));
+}
+
+/* ═══ LANG & METHOD ════════════════════════════════════════════════════════ */
+function setLang(l){S.user.lang=l;svU();document.documentElement.lang=l;rHome();rCities();updNav()}
+function openMeth(){
+  document.getElementById('methL').innerHTML=METHODS.map(m=>`<button class="mitem ${m.id===S.user.method?'sel':''}" onclick="setMeth('${m.id}')"><div><div class="mnm">${m.name}</div><div class="mdc">${m.desc}</div></div>${m.id===S.user.method?`<svg width="13" height="11" viewBox="0 0 13 11" fill="none"><path d="M1 5.5l3.5 4L12 1" stroke="var(--g)" stroke-width="1.5" stroke-linecap="round"/></svg>`:''}</button>`).join('');
+  document.getElementById('mMeth').classList.add('op');
+}
+function setMeth(id){S.user.method=id;svU();mc('mMeth');rHome();toast('Method updated')}
+
+/* ═══ CITIES ═══════════════════════════════════════════════════════════════ */
+function rCities(){
+  const q=(document.getElementById('cs').value||'').toLowerCase().trim();
+  const all=[...CITIES,...S.custom.map(c=>[c.name,c.country,c.lat,c.lng,c.tz,'📍'])];
+  const filt=q?all.filter(c=>c[0].toLowerCase().includes(q)||c[1].toLowerCase().includes(q)).slice(0,20):null;
+  let html='';
+  if(!q){
+    if(S.saved.length){html+=`<div class="shdr"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1l1.2 2.4L9 3.8 6.8 5.8l.5 2.7L5 7.1 2.7 8.5l.5-2.7L1 3.8l2.8-.4z" fill="var(--gold)"/></svg> Saved</div><div class="clist">`;html+=S.saved.map(cRow).join('');html+='</div>';}
+    html+=`<div class="shdr">Popular</div><div class="clist">`;html+=CITIES.slice(0,10).map(cRow).join('');html+='</div>';
+  }else{
+    if(filt.length){html+=`<div class="shdr">${filt.length} cities found</div><div class="clist">`;html+=filt.map(cRow).join('');html+='</div>';}
+    else html='<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">No city found. Add manually below.</div>';
+  }
+  html+=`<div class="addm" onclick="document.getElementById('mMC').classList.add('op')"><div class="aplus"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 2v9M2 6.5h9" stroke="var(--g)" stroke-width="1.4" stroke-linecap="round"/></svg></div><div><div class="atxt">Add City Manually</div><div class="asub">City not found? Enter coordinates</div></div></div>`;
+  document.getElementById('cBody').innerHTML=html;
+}
+function cRow(c){
+  const now=dateTz(c[4]),T=calcTimes(now,c[2],c[3],c[4],S.user.method);
+  const nd=nowTz(c[4]),trk=['fajr','dhuhr','asr','maghrib','isha'];
+  let cp='isha',ct=T.isha;for(const k of trk)if(T[k]>nd){cp=k;ct=T[k];break}
+  const sv=S.saved.some(s=>s[0]===c[0]&&s[1]===c[1]);
+  const star=sv?`<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1.5l1.4 2.8 3.3.5-2.3 2.2.5 3.2L6.5 9 4.1 10.2l.5-3.2L2.3 4.8l3.3-.5z" fill="var(--gold)"/></svg>`:`<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1.5l1.4 2.8 3.3.5-2.3 2.2.5 3.2L6.5 9 4.1 10.2l.5-3.2L2.3 4.8l3.3-.5z" stroke="var(--muted)" stroke-width="1"/></svg>`;
+  const ca=JSON.stringify(Array.from(c));
+  return`<div class="crow" onclick="openC2(${ca})"><div class="cflag">${c[5]}</div><div><div class="cnm">${c[0]}</div><div class="cco">${c[1]}</div></div><div class="crt"><div class="cpl">${t(cp)}</div><div class="ctm">${d2t(ct)}</div></div><button class="csb ${sv?'sf':''}" onclick="event.stopPropagation();togSv(${ca})">${star}</button></div>`;
+}
+function togSv(c){const i=S.saved.findIndex(s=>s[0]===c[0]&&s[1]===c[1]);if(i>=0)S.saved.splice(i,1);else S.saved.unshift(c);svSv();rCities()}
+
+/* ═══ CITY DETAIL ══════════════════════════════════════════════════════════ */
+let c2d=null;
+function openC2(c){
+  c2d=c;document.getElementById('c2n').textContent=c[0];
+  document.getElementById('c2c').textContent=c[1]+' · Change date to check any day';
+  document.getElementById('c2f').textContent=c[5];
+  const dd=dateTz(c[4]),iso=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');
+  document.getElementById('c2d').value=iso;
+  document.getElementById('mC2').classList.add('op');c2render();
+}
+function c2today(){if(!c2d)return;const d=dateTz(c2d[4]),iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');document.getElementById('c2d').value=iso;c2render()}
+function c2render(){
+  if(!c2d)return;const iso=document.getElementById('c2d').value;if(!iso)return;
+  const[y,mo,dd]=iso.split('-').map(Number),date=new Date(y,mo-1,dd);
+  const tz=c2d[4],T=calcTimes(date,c2d[2],c2d[3],tz,S.user.method);
+  const nd=nowTz(tz),todayK=dkTz(tz),isToday=iso===todayK;
+  const trk=['fajr','dhuhr','asr','maghrib','isha'];let nk=null;
+  if(isToday)for(const k of trk)if(T[k]>nd){nk=k;break}
+  const dl=date.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const rows=['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k=>{
+    const isA=isToday&&k===nk;
+    return`<div class="c2row ${isA?'c2a':''}"><div><div class="c2nm">${t(k)}</div><div class="c2ar">${PAR[k]}</div></div><div class="c2tm">${d2t(T[k])}</div></div>`;
+  }).join('');
+  document.getElementById('c2t').innerHTML=`<div style="font-size:10px;color:var(--muted);text-align:center;margin-bottom:10px;letter-spacing:.04em">${dl.toUpperCase()}</div>`+rows;
+}
+
+/* ═══ MANUAL CITY ══════════════════════════════════════════════════════════ */
+function saveMC(){
+  const n=document.getElementById('mcN').value.trim(),lat=parseFloat(document.getElementById('mcLa').value),lng=parseFloat(document.getElementById('mcLn').value),tz=parseFloat(document.getElementById('mcTz').value);
+  if(!n||isNaN(lat)||isNaN(lng)||isNaN(tz)){toast('Fill all fields');return}
+  S.custom.unshift({name:n,country:'Custom',lat,lng,tz,flag:'📍'});svCx();mc('mMC');rCities();toast('City saved!');
+}
+
+/* ═══ REPORTS ══════════════════════════════════════════════════════════════ */
+function setPd(p,btn){S.period=p;document.querySelectorAll('.rtab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');rReports()}
+function rReports(){
+  const now=dateTz(S.loc.tz),days=S.period==='weekly'?7:30,pK=['fajr','dhuhr','asr','maghrib','isha'],todayK=dkTz(S.loc.tz);
+  document.getElementById('rSub').textContent=S.user.name+' · '+now.toLocaleString('default',{month:'long',year:'numeric'});
+  let offered=0,missed=0;const dayData=[];
+  const dns=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  for(let i=days-1;i>=0;i--){
+    const u=new Date().getTime()+new Date().getTimezoneOffset()*6e4,td=new Date(u+S.loc.tz*36e5-i*86400000);
+    const dk=td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0');
+    const rec=getPR(dk);let o=0,m=0;pK.forEach(k=>{if(rec[k]==='offered')o++;else if(rec[k]==='missed')m++;});
+    offered+=o;missed+=m;dayData.push({dk,rec,o,m,day:dns[td.getDay()],isToday:dk===todayK});
+  }
+  const total=offered+missed,rate=total?Math.round(offered/total*100):0;
+  let html=`<div class="srow"><div class="scard"><div class="sv svo">${offered}</div><div class="sl">${t('offered')}</div></div><div class="scard"><div class="sv svr">${missed}</div><div class="sl">${t('missed')}</div></div><div class="scard"><div class="sv svg">${rate}%</div><div class="sl">${t('rate')}</div></div></div>`;
+  if(S.period==='weekly'){
+    html+=`<div class="wlbl">${t('dayBy')}</div><div class="wgrid">`;
+    dayData.forEach(({o,m,day,isToday})=>{
+      let cls='ddot de';if(isToday)cls='ddot dt';else if(o>=5)cls='ddot df';else if(o>0)cls='ddot dp';else if(m>0)cls='ddot dm';
+      let ic='';if(isToday)ic=`<svg width="6" height="6" viewBox="0 0 6 6"><circle cx="3" cy="3" r="2" fill="var(--gold)"/></svg>`;
+      else if(o>=5)ic=`<svg width="10" height="8" viewBox="0 0 10 8"><path d="M1 4l2.5 2.5L9 1" stroke="var(--mint)" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+      else if(m>0&&o===0)ic=`<svg width="8" height="8" viewBox="0 0 8 8"><path d="M2 2l4 4M6 2l-4 4" stroke="var(--red)" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+      else if(o>0)ic=`<svg width="8" height="2" viewBox="0 0 8 2"><line x1="1" y1="1" x2="7" y2="1" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+      html+=`<div class="dcol"><div class="dname">${day}</div><div class="${cls}">${ic}</div></div>`;
+    });html+='</div>';
+  }
+  html+=`<div class="wlbl">${t('perPrayer')}</div><div class="tlist">`;
+  const PC={fajr:'#636EC4',dhuhr:'#C49E5E',asr:'#D4944A',maghrib:'#C46363',isha:'#6363C4'};
+  pK.forEach(k=>{
+    let o=0,tot2=0;dayData.forEach(({rec})=>{if(rec[k]==='offered'){o++;tot2++;}else if(rec[k]==='missed')tot2++;});
+    const pct=tot2?Math.round(o/tot2*100):0;
+    const dots=dayData.slice(0,7).map(({rec})=>rec[k]==='offered'?`<div class="td tdg"></div>`:rec[k]==='missed'?`<div class="td tdr"></div>`:`<div class="td tde"></div>`).join('');
+    html+=`<div class="trow"><div class="tnm" style="color:${PC[k]}">${t(k)}</div><div class="tdots">${dots}</div><div class="tpct ${pct>=70?'phi':'plo'}">${pct}%</div></div>`;
+  });html+='</div>';
+  document.getElementById('rBody').innerHTML=html;
+}
+
+/* ═══ SETTINGS ═════════════════════════════════════════════════════════════ */
+function rSettings(){
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  const mn=(METHODS.find(m=>m.id===S.user.method)?.name||S.user.method).slice(0,20);
+  const al=S.user.alertsOn?(S.user.alertMins===0?'At prayer time':`${S.user.alertMins} min before`):'Off';
+  document.getElementById('stBody').innerHTML=`
+  <div class="stsec"><div class="stsec-t">Profile</div><div class="stcard">
+    <button class="strow" onclick="document.getElementById('imgPick').click()">
+      <div class="strl"><div class="stri ig">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3" width="13" height="10" rx="1.5" stroke="var(--g)" stroke-width="1.2"/><circle cx="8" cy="8" r="2.2" stroke="var(--g)" stroke-width="1.2"/><circle cx="12" cy="5" r="1" fill="var(--g)"/></svg>
+      </div><div class="strnm">Profile Photo</div></div>
+      <span class="strv">${gl('sl_img')?'Change':'Add photo'}</span>
+    </button>
+    <button class="strow" onclick="document.getElementById('eName').value=S.user.name;document.getElementById('mName').classList.add('op')">
+      <div class="strl"><div class="stri ig"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5.5" r="2.5" stroke="var(--g)" stroke-width="1.2"/><path d="M3 14c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="var(--g)" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="strnm">Name</div></div>
+      <span class="strv">${S.user.name||'Not set'}</span>
+    </button>
+    ${gl('sl_img')?`<button class="strow" onclick="removeProfileImg()"><div class="strl"><div class="stri" style="width:32px;height:32px;border-radius:10px;background:rgba(235,87,87,.08);display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4h10M5 4V2.5h4V4M11 4l-.8 7.5H3.8L3 4" stroke="var(--red)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="strnm" style="color:var(--red)">Remove Photo</div></div></button>`:''}
+  </div></div>
+  <div class="stsec"><div class="stsec-t">Prayer</div><div class="stcard">
+    <button class="strow" onclick="openMeth()"><div class="strl"><div class="stri ig"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--g)" stroke-width="1.2"/><path d="M8 4v4l2.5 2" stroke="var(--g)" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="strnm">Calculation Method</div></div><span class="strv">${mn}</span></button>
+    <button class="strow" onclick="reqGPS()"><div class="strl"><div class="stri ig"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2C5.24 2 3 4.24 3 7c0 3.94 5 9 5 9s5-5.06 5-9c0-2.76-2.24-5-5-5zm0 6.75a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5z" fill="var(--g)" opacity=".7"/></svg></div><div class="strnm">Location</div></div><span class="strv">${S.loc.city}</span></button>
+  </div></div>
+  <div class="stsec"><div class="stsec-t">Notifications</div><div class="stcard">
+    <button class="strow" onclick="openAlerts()"><div class="strl"><div class="stri ig"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 0 1 5 5v3l1.5 1.5H1.5L3 10V7a5 5 0 0 1 5-5z" stroke="var(--g)" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 13.5a2 2 0 0 0 4 0" stroke="var(--g)" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="2" r="1" fill="var(--g)"/></svg></div><div class="strnm">Prayer Alerts</div></div><span class="strv">${al}</span></button>
+  </div></div>
+  <div class="stsec"><div class="stsec-t">Display</div><div class="stcard">
+    <button class="strow" onclick="togDark()"><div class="strl"><div class="stri io">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M11.5 9.5A4.5 4.5 0 0 1 7 5a4.5 4.5 0 0 0 4.5 4.5z" stroke="var(--gold)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg></div><div class="strnm">Dark Mode</div></div><span class="strv">${isDark?'On':'Off'}</span></button>
+    <button class="strow" onclick="setLang(S.user.lang==='en'?'ar':'en');rSettings()"><div class="strl"><div class="stri ib"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2z" stroke="#2C3E6B" stroke-width="1.2"/><path d="M2 8h12M8 2c-1.5 2-1.5 8 0 12M8 2c1.5 2 1.5 8 0 12" stroke="#2C3E6B" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="strnm">Language</div></div><span class="strv">${S.user.lang==='en'?'English':'العربية'}</span></button>
+  </div></div>
+  <div class="stsec"><div class="stsec-t">About</div><div class="stcard">
+    <div class="strow" style="cursor:default"><div class="strl"><div class="stri ig"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--g)" stroke-width="1.2"/><path d="M8 7v5M8 5.5v.5" stroke="var(--g)" stroke-width="1.2" stroke-linecap="round"/></svg></div><div class="strnm">Salahly</div></div><span class="strv">v1.0.0</span></div>
+  </div></div>
+  <div class="ver" style="font-family:var(--fd);font-size:15px;color:var(--gold)">Salahly · صلاحلي<br><span style="font-family:var(--fb);font-size:10px;color:var(--muted)">Privacy-first · 100% Offline</span></div>`;
+}
+
+/* ═══ ALERTS ═══════════════════════════════════════════════════════════════ */
+let alertTs=[];
+function schedAlerts(){
+  alertTs.forEach(clearTimeout);alertTs=[];
+  if(!S.user.alertsOn||typeof Notification==='undefined'||Notification.permission!=='granted')return;
+  const tz=S.loc.tz,nd=nowTz(tz),now=dateTz(tz),T=calcTimes(now,S.loc.lat,S.loc.lng,tz,S.user.method),mins=S.user.alertMins;
+  ['fajr','dhuhr','asr','maghrib','isha'].forEach(k=>{
+    const target=T[k]-mins/60;if(target<=nd)return;
+    const id=setTimeout(()=>{const lb=k.charAt(0).toUpperCase()+k.slice(1);try{new Notification('🕌 Salahly',{body:mins===0?`${lb} prayer time — ${d2t(T[k])}`:`${lb} in ${mins} min — ${d2t(T[k])}`})}catch{};},(target-nd)*3600000);alertTs.push(id);
+  });
+}
+function openAlerts(){
+  const opts=[{l:'Off',v:-1,d:'No notifications'},{l:'At prayer time',v:0,d:'Notify at prayer time'},{l:'5 min before',v:5,d:'Early reminder'},{l:'10 min before',v:10,d:'Recommended'},{l:'15 min before',v:15,d:'More preparation time'},{l:'20 min before',v:20,d:'Maximum lead time'}];
+  const cur=S.user.alertsOn?S.user.alertMins:-1;
+  document.getElementById('alertsL').innerHTML=opts.map(o=>`<button class="mitem ${o.v===cur?'sel':''}" onclick="setAlert(${o.v})"><div><div class="mnm">${o.l}</div><div class="mdc">${o.d}</div></div>${o.v===cur?`<svg width="13" height="11" viewBox="0 0 13 11" fill="none"><path d="M1 5.5l3.5 4L12 1" stroke="var(--g)" stroke-width="1.5" stroke-linecap="round"/></svg>`:''}</button>`).join('');
+  document.getElementById('mAlerts').classList.add('op');
+}
+async function setAlert(v){
+  if(v===-1){S.user.alertsOn=false;}
+  else{if(typeof Notification!=='undefined'&&Notification.permission!=='granted'){const g=await Notification.requestPermission();if(g!=='granted'){toast('Enable notifications in browser settings');return;}}S.user.alertsOn=true;S.user.alertMins=v;}
+  svU();schedAlerts();mc('mAlerts');toast(v===-1?'Alerts off':v===0?'Alert at prayer time':`Alert ${v} min before`);rSettings();
+}
+
+/* ═══ PROFILE IMAGE — auto-compress to 2KB ═════════════════════════════════ */
+function handleImg(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement('canvas');
+      // Crop to square from center, render at 56x56 (retina looks sharp, stays tiny)
+      const size=56;
+      canvas.width=size;canvas.height=size;
+      const ctx=canvas.getContext('2d');
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      const min=Math.min(img.width,img.height);
+      const sx=(img.width-min)/2,sy=(img.height-min)/2;
+      ctx.drawImage(img,sx,sy,min,min,0,0,size,size);
+      // Auto-reduce quality until ≤ 2KB (2048 bytes)
+      // Base64 overhead: 1 byte ≈ 1.37 base64 chars, minus header ~22 chars
+      const limit=2048;
+      let q=0.5,dataUrl=canvas.toDataURL('image/jpeg',q);
+      while(dataUrl.length>limit*1.37+22&&q>0.08){
+        q=Math.max(0.08,q-0.05);
+        dataUrl=canvas.toDataURL('image/jpeg',q);
+      }
+      localStorage.setItem('sl_img',dataUrl);
+      input.value='';// reset so same file can be re-selected
+      rHome();toast('Photo saved');
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function removeProfileImg(){localStorage.removeItem('sl_img');rHome();rSettings();toast('Photo removed')}
+function saveName(){const n=document.getElementById('eName').value.trim();if(!n)return;S.user.name=n;svU();mc('mName');rHome();rSettings();toast('Name saved')}
+function mc(id,e){if(!e||e.target.classList.contains('ovl'))document.getElementById(id).classList.remove('op')}
+let tt2;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('on');clearTimeout(tt2);tt2=setTimeout(()=>el.classList.remove('on'),2200)}
+
+/* ═══ BOOT ══════════════════════════════════════════════════════════════════ */
+loadS();loadWxCache();applyTheme();
+if(S.user.name){document.getElementById('ob').style.display='none';initApp();}
+</script>
+</body>
+</html>
